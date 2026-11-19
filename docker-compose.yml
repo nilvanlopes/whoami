@@ -3,6 +3,15 @@ version: "3.8"
 services:
   whoami:
     image: traefik/whoami:latest@sha256:c4717a8d1f0134a7444e24f881160e033991f23027c6c5a9a3f8fd22e70d1d44
+    # Requires the host busybox-static binary on every node running this service.
+    healthcheck:
+      test: ["CMD", "/busybox", "wget", "-q", "-O", "/dev/null", "-T", "4", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    volumes:
+      - /usr/bin/busybox:/busybox:ro
     networks:
       - traefik-public
     deploy:
